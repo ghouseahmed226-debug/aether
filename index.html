@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AETHER-OMEGA ◈ Overwatch Interface | Sovereign Black</title>
+  <meta name="description" content="Project Aether-Omega planetary-scale anomalous phenomena detection network — real-time overwatch interface." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;600;700&family=Cinzel:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- Sovereign Command Bar -->
+    <header id="command-bar">
+      <div class="cmd-brand">
+        <span class="cmd-logo">◈</span>
+        <span class="cmd-title cinzel">AETHER-OMEGA</span>
+        <span class="cmd-sub">OVERWATCH</span>
+      </div>
+      <div class="cmd-metrics">
+        <div class="cmd-metric" id="metric-nodes">
+          <span class="metric-dot pulse-green"></span>
+          <span class="metric-label">NODES</span>
+          <span class="metric-value mono" id="val-nodes">57,421</span>
+        </div>
+        <div class="cmd-metric" id="metric-mesh">
+          <span class="metric-dot pulse-cyan"></span>
+          <span class="metric-label">MESH</span>
+          <span class="metric-value mono" id="val-mesh">99.7%</span>
+        </div>
+        <div class="cmd-metric" id="metric-events">
+          <span class="metric-dot pulse-amber"></span>
+          <span class="metric-label">EVENTS</span>
+          <span class="metric-value mono" id="val-events">1,247</span>
+        </div>
+        <div class="cmd-metric" id="metric-pings">
+          <span class="metric-dot pulse-cyan"></span>
+          <span class="metric-label">PINGS/SEC</span>
+          <span class="metric-value mono" id="val-pings">2.41M</span>
+        </div>
+      </div>
+      <div class="cmd-agents">
+        <div class="agent-pill" data-agent="SOVEREIGN" title="Agent Sovereign">SOV</div>
+        <div class="agent-pill" data-agent="NEWTON" title="Agent Newton">NEW</div>
+        <div class="agent-pill" data-agent="CHRONOS" title="Agent Chronos">CHR</div>
+        <div class="agent-pill" data-agent="ROSETTA" title="Agent Rosetta">ROS</div>
+        <div class="agent-pill" data-agent="THEMIS" title="Agent Themis">THE</div>
+        <div class="agent-pill" data-agent="ORACLE" title="Agent Oracle">ORC</div>
+      </div>
+      <div class="cmd-threat">
+        <span class="threat-label cinzel">THREAT</span>
+        <div class="threat-level" id="threat-indicator">
+          <span class="threat-bar" id="t1"></span>
+          <span class="threat-bar" id="t2"></span>
+          <span class="threat-bar" id="t3"></span>
+          <span class="threat-bar active-amber" id="t4"></span>
+          <span class="threat-bar" id="t5"></span>
+        </div>
+        <span class="threat-status cinzel" id="threat-status">ELEVATED</span>
+      </div>
+    </header>
+
+    <!-- Main Grid -->
+    <main id="main-grid">
+      <!-- Left: Globe -->
+      <section id="globe-section">
+        <div id="globe-header">
+          <span class="section-label cinzel">PLANETARY TWIN</span>
+          <div class="globe-controls">
+            <button class="ctrl-btn active" id="btn-heatmap" onclick="toggleLayer('heatmap')">HEATMAP</button>
+            <button class="ctrl-btn" id="btn-nodes" onclick="toggleLayer('nodes')">NODES</button>
+            <button class="ctrl-btn" id="btn-orbits" onclick="toggleLayer('orbits')">ORBITS</button>
+          </div>
+        </div>
+        <canvas id="globe-canvas"></canvas>
+        <div id="globe-overlay">
+          <div class="globe-stat">
+            <span class="mono" id="gl-lat">LAT 0.0000°</span>
+            <span class="mono" id="gl-lon">LON 0.0000°</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Feed + Telemetry -->
+      <section id="right-panel">
+        <!-- Agent Reasoning Feed -->
+        <div id="agent-feed">
+          <div class="panel-header">
+            <span class="section-label cinzel">AGENT REASONING FEED</span>
+            <span class="live-badge">● LIVE</span>
+          </div>
+          <div id="feed-scroll">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Telemetry Rain -->
+        <div id="telemetry-panel">
+          <div class="panel-header">
+            <span class="section-label cinzel">TELEMETRY INGESTION</span>
+          </div>
+          <div id="pipeline-bars">
+            <div class="pipe-row">
+              <span class="pipe-label mono">RECV</span>
+              <div class="pipe-track"><div class="pipe-fill" id="pipe-recv" style="width:94%"></div></div>
+              <span class="pipe-val mono" id="pv-recv">4.7M/s</span>
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label mono">TNEP</span>
+              <div class="pipe-track"><div class="pipe-fill pipe-cyan" id="pipe-tnep" style="width:72%"></div></div>
+              <span class="pipe-val mono" id="pv-tnep">2.4M/s</span>
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label mono">PHYS</span>
+              <div class="pipe-track"><div class="pipe-fill pipe-amber" id="pipe-phys" style="width:12%"></div></div>
+              <span class="pipe-val mono" id="pv-phys">341K/s</span>
+            </div>
+            <div class="pipe-row">
+              <span class="pipe-label mono">ANOM</span>
+              <div class="pipe-track"><div class="pipe-fill pipe-red" id="pipe-anom" style="width:3%"></div></div>
+              <span class="pipe-val mono" id="pv-anom">1,247/hr</span>
+            </div>
+          </div>
+          <div id="matrix-rain-container">
+            <canvas id="matrix-canvas"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Row -->
+    <div id="bottom-row">
+      <!-- Event Detail Panel -->
+      <section id="event-detail" class="bottom-panel">
+        <div class="panel-header">
+          <span class="section-label cinzel">ANOMALY DEEP-DIVE</span>
+          <span class="event-id mono" id="detail-event-id">AEO-2024-0847</span>
+        </div>
+        <div id="event-content">
+          <div class="event-header-row">
+            <div class="confidence-ring">
+              <svg viewBox="0 0 80 80" id="conf-ring-svg">
+                <circle cx="40" cy="40" r="34" class="ring-bg"/>
+                <circle cx="40" cy="40" r="34" class="ring-fill" id="ring-arc" stroke-dasharray="180 214"/>
+              </svg>
+              <div class="conf-center">
+                <span class="conf-val mono" id="conf-val">0.847</span>
+                <span class="conf-label">CONF</span>
+              </div>
+            </div>
+            <div class="event-meta">
+              <div class="meta-row"><span class="meta-key">CLASS</span><span class="meta-val cyan cinzel" id="ev-class">PHYSICS_DEFYING</span></div>
+              <div class="meta-row"><span class="meta-key">ALERT</span><span class="meta-val red cinzel" id="ev-alert">CRITICAL</span></div>
+              <div class="meta-row"><span class="meta-key">NODES</span><span class="meta-val mono" id="ev-nodes">AN-4471, AN-4472, AN-4489</span></div>
+              <div class="meta-row"><span class="meta-key">LOC</span><span class="meta-val mono" id="ev-loc">36.2°N 117.8°W · ALT 14,200m</span></div>
+              <div class="meta-row"><span class="meta-key">UPI</span><span class="meta-val amber mono" id="ev-upi">9.2 / 10.0</span></div>
+            </div>
+          </div>
+          <div class="agent-verdicts" id="agent-verdicts">
+            <!-- Populated by JS -->
+          </div>
+          <div class="event-narrative">
+            <p class="mono small" id="ev-narrative">Object observed executing instantaneous 340° bearing reversal at Mach 6.2 without acoustic signature. Three corroborating nodes. THEMIS residual: 0.921. CHRONOS match: Edwards AFB 1994 incident (cosine similarity 0.89). No known propulsion mechanism consistent with observed kinematics.</p>
+          </div>
+          <div class="event-actions">
+            <button class="action-btn" onclick="verifyLedger()">◈ VERIFY LEDGER</button>
+            <button class="action-btn amber" onclick="exportAEO()">↓ EXPORT AEO</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Signal Cryptogram -->
+      <section id="signal-section" class="bottom-panel">
+        <div class="panel-header">
+          <span class="section-label cinzel">SIGNAL CRYPTOGRAM</span>
+          <span class="agent-tag rosetta">◈ ROSETTA</span>
+        </div>
+        <canvas id="oscilloscope-canvas" height="120"></canvas>
+        <canvas id="fft-canvas" height="80"></canvas>
+        <div class="signal-meta">
+          <div class="sig-row">
+            <span class="sig-key">KOLMOGOROV</span>
+            <div class="sig-bar-track"><div class="sig-bar-fill" id="kolm-bar" style="width:73%"></div></div>
+            <span class="sig-val mono" id="kolm-val">0.27</span>
+          </div>
+          <div class="sig-row">
+            <span class="sig-key">INTENTIONALITY</span>
+            <div class="sig-bar-track"><div class="sig-bar-fill amber-fill" id="intent-bar" style="width:89%"></div></div>
+            <span class="sig-val mono amber" id="intent-val">0.89</span>
+          </div>
+          <div class="sig-row">
+            <span class="sig-key">GRAMMAR</span>
+            <span class="sig-val mono cyan" id="grammar-val">TERNARY BASE-12</span>
+          </div>
+        </div>
+        <div class="decoded-symbols" id="decoded-symbols">
+          <span class="symbol-glyph">⟁</span>
+          <span class="symbol-glyph">◉</span>
+          <span class="symbol-glyph">⟁</span>
+          <span class="symbol-glyph">⬡</span>
+          <span class="symbol-glyph">◉</span>
+          <span class="symbol-glyph">⟁</span>
+          <span class="symbol-glyph">⬡</span>
+          <span class="symbol-glyph">⬡</span>
+          <span class="symbol-glyph">◉</span>
+        </div>
+      </section>
+
+      <!-- Ledger Proof Panel -->
+      <section id="ledger-section" class="bottom-panel">
+        <div class="panel-header">
+          <span class="section-label cinzel">ETERNAL LEDGER</span>
+          <span class="verified-badge" id="ledger-status">✓ INTACT</span>
+        </div>
+        <div class="ledger-entries">
+          <div class="ledger-row">
+            <span class="ledger-icon cyan">◈</span>
+            <div class="ledger-info">
+              <span class="ledger-layer">IPFS</span>
+              <span class="ledger-cid mono" id="ipfs-cid">bafybeig4x7v2z…f3ka</span>
+            </div>
+            <button class="copy-btn" onclick="copyVal('ipfs-cid')">⎘</button>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-icon green">⬡</span>
+            <div class="ledger-info">
+              <span class="ledger-layer">ARWEAVE</span>
+              <span class="ledger-cid mono" id="arw-txid">7xK3mN9pQ…2aRt</span>
+            </div>
+            <button class="copy-btn" onclick="copyVal('arw-txid')">⎘</button>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-icon amber">⟁</span>
+            <div class="ledger-info">
+              <span class="ledger-layer">ETHEREUM</span>
+              <span class="ledger-cid mono" id="eth-hash">0x8f3a…c91d</span>
+            </div>
+            <button class="copy-btn" onclick="copyVal('eth-hash')">⎘</button>
+          </div>
+          <div class="ledger-row">
+            <span class="ledger-icon red">▣</span>
+            <div class="ledger-info">
+              <span class="ledger-layer">M-DISC VAULT</span>
+              <span class="ledger-cid mono">BATCH-2024-Q4 · 12 SITES</span>
+            </div>
+          </div>
+        </div>
+        <div class="merkle-visual" id="merkle-tree">
+          <div class="merkle-node root">ROOT</div>
+          <div class="merkle-row">
+            <div class="merkle-node">L1-A</div>
+            <div class="merkle-node">L1-B</div>
+          </div>
+          <div class="merkle-row">
+            <div class="merkle-node highlight">EVENT</div>
+            <div class="merkle-node">SIB</div>
+            <div class="merkle-node">L2-C</div>
+            <div class="merkle-node">L2-D</div>
+          </div>
+        </div>
+        <div class="permanent-seal cinzel">
+          ◈ THIS EVENT IS PERMANENTLY RECORDED ◈
+        </div>
+      </section>
+    </div>
+
+    <!-- Event Click Modal -->
+    <div id="event-modal" class="modal-overlay hidden">
+      <div class="modal-box">
+        <button class="modal-close" onclick="closeModal()">✕</button>
+        <div class="modal-header cinzel" id="modal-title">SOVEREIGN TIER EVENT</div>
+        <div id="modal-content"></div>
+      </div>
+    </div>
+
+    <!-- Particle overlay -->
+    <canvas id="particle-canvas" class="particle-overlay"></canvas>
+  </div>
+
+  <!-- Three.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

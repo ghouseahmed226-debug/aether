@@ -1,0 +1,13 @@
+# Dependency directories
+node_modules/
+
+# Build outputs
+build/
+dist/
+*.exe
+build_check.exe
+
+# Local environmental variables
+.env
+.env.*
+.dev
